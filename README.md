@@ -31,7 +31,8 @@ View  ──▶  ViewModel  ──▶  Use case  ──▶  Repository (interfac
 ```
 lib/
 ├── core/
-│   └── money.dart                        # Money value object (integer minor units)
+│   ├── money.dart                        # Money value object (integer minor units)
+│   └── security/session_storage.dart     # Tokens in Keystore / Keychain, never SharedPreferences
 └── features/wallet/
     ├── domain/                           # Pure Dart: no Flutter, no I/O
     │   ├── account.dart
@@ -73,6 +74,18 @@ lib/
 | Stale or tampered client data | Use case validates for UX; **repository re-validates** authoritatively |
 | Mixed currencies | `Money` arithmetic throws on currency mismatch |
 | Unclear errors | `sealed WalletFailure` gives exhaustive, user-readable messages |
+| Token theft from device storage | Tokens are kept in **`flutter_secure_storage`** (Android Keystore / iOS Keychain), **never `SharedPreferences`**, which is plain-text XML/plist |
+| Tokens restored to another device | iOS Keychain uses `first_unlock_this_device`, so tokens never sync to iCloud or restore from a backup |
+| Corrupt or partial session | An incomplete session is wiped and treated as logged out |
+| Secrets in logs | `Session.toString()` redacts tokens |
+
+### Storage policy
+
+| Data | Where |
+|---|---|
+| Access / refresh tokens, PIN, anything identifying | `SecureSessionStorage` (`flutter_secure_storage`) |
+| Theme, language, onboarding seen | `SharedPreferences` is fine here |
+| Balances, transactions | Not persisted; always fetched from the backend |
 
 ## Why Riverpod
 
@@ -86,7 +99,8 @@ lib/
 test/
 ├── money_test.dart           # parsing, exact arithmetic, currency safety, formatting
 ├── transfer_funds_test.dart  # transfer rules, atomicity, idempotency, server-side re-check
-└── view_models_test.dart     # ViewModel flows with an overridden repository
+├── view_models_test.dart     # ViewModel flows with an overridden repository
+└── session_storage_test.dart # secure round-trip, wipe on partial data, token redaction
 ```
 
 The tests focus on where money can go wrong: validation, double execution, and stale client state.
@@ -115,7 +129,8 @@ GitHub Actions runs on every push and pull request:
 ## Roadmap
 
 - [ ] REST repository with `dio`, DTO mapping, retry with exponential backoff
-- [ ] Secure token storage (`flutter_secure_storage`) and biometric lock (`local_auth`)
+- [x] Secure session storage (`flutter_secure_storage`)
+- [ ] Biometric lock (`local_auth`), `FLAG_SECURE` on sensitive screens, `android:allowBackup="false"`
 - [ ] `go_router` navigation with deep links
 - [ ] Localisation (Arabic, French, English) with RTL support
 - [ ] Flavors (dev / staging / prod)
