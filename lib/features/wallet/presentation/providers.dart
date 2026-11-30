@@ -8,5 +8,5 @@ import '../domain/wallet_repository.dart';
 final walletRepositoryProvider =
     Provider<WalletRepository>((ref) => InMemoryWalletRepository());
 
-final transferFundsProvider =
-    Provider<TransferFunds>((ref) => TransferFunds(ref.watch(walletRepositoryProvider)));
+final transferFundsProvider = Provider<TransferFunds>(
+    (ref) => TransferFunds(ref.watch(walletRepositoryProvider)));

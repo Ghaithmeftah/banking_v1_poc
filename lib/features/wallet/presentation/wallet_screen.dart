@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'transfer_screen.dart';
@@ -32,7 +32,8 @@ class WalletScreen extends ConsumerWidget {
             children: [
               Text('$error'),
               TextButton(
-                onPressed: () => ref.read(walletViewModelProvider.notifier).refresh(),
+                onPressed: () =>
+                    ref.read(walletViewModelProvider.notifier).refresh(),
                 child: const Text('Retry'),
               ),
             ],
@@ -55,7 +56,8 @@ class WalletScreen extends ConsumerWidget {
                   ),
                 ),
               const SizedBox(height: 24),
-              Text('Recent transactions', style: Theme.of(context).textTheme.titleMedium),
+              Text('Recent transactions',
+                  style: Theme.of(context).textTheme.titleMedium),
               if (state.transactions.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
@@ -64,7 +66,8 @@ class WalletScreen extends ConsumerWidget {
               for (final tx in state.transactions)
                 ListTile(
                   leading: const Icon(Icons.north_east),
-                  title: Text(tx.note?.isNotEmpty == true ? tx.note! : 'Transfer'),
+                  title:
+                      Text(tx.note?.isNotEmpty == true ? tx.note! : 'Transfer'),
                   subtitle: Text('${tx.fromAccountId} -> ${tx.toAccountId}'),
                   trailing: Text(tx.amount.toString()),
                 ),

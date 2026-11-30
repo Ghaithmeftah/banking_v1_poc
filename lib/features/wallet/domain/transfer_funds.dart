@@ -33,7 +33,8 @@ class TransferFunds {
     required Money amount,
     required String idempotencyKey,
     String? note,
-  }) {
+  }) async {
+    // async: validation failures surface as a failed Future, never a sync throw.
     final failure = validate(from: from, to: to, amount: amount);
     if (failure != null) throw failure;
     return _repository.transfer(

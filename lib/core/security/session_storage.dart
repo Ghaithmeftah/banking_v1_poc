@@ -62,13 +62,15 @@ class SecureSessionStorage implements SessionStorage {
   Future<Session?> read() async {
     final access = await _storage.read(key: _accessKey);
     final refresh = await _storage.read(key: _refreshKey);
-    final expires = DateTime.tryParse(await _storage.read(key: _expiresKey) ?? '');
+    final expires =
+        DateTime.tryParse(await _storage.read(key: _expiresKey) ?? '');
     if (access == null || refresh == null || expires == null) {
       // A partial write (e.g. app killed mid-save) is treated as logged out.
       await clear();
       return null;
     }
-    return Session(accessToken: access, refreshToken: refresh, expiresAt: expires);
+    return Session(
+        accessToken: access, refreshToken: refresh, expiresAt: expires);
   }
 
   @override
@@ -79,4 +81,5 @@ class SecureSessionStorage implements SessionStorage {
   }
 }
 
-final sessionStorageProvider = Provider<SessionStorage>((ref) => SecureSessionStorage());
+final sessionStorageProvider =
+    Provider<SessionStorage>((ref) => SecureSessionStorage());

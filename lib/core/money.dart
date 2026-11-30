@@ -5,7 +5,8 @@ class Money implements Comparable<Money> {
 
   /// Parses user input like "12.5" or "12.50". Returns null when invalid.
   static Money? tryParse(String input, String currency) {
-    final match = RegExp(r'^(\d{1,9})(?:[.,](\d{1,2}))?$').firstMatch(input.trim());
+    final match =
+        RegExp(r'^(\d{1,9})(?:[.,](\d{1,2}))?$').firstMatch(input.trim());
     if (match == null) return null;
     final whole = int.parse(match.group(1)!);
     final fraction = (match.group(2) ?? '').padRight(2, '0');
@@ -32,7 +33,9 @@ class Money implements Comparable<Money> {
 
   @override
   bool operator ==(Object other) =>
-      other is Money && other.minorUnits == minorUnits && other.currency == currency;
+      other is Money &&
+      other.minorUnits == minorUnits &&
+      other.currency == currency;
 
   @override
   int get hashCode => Object.hash(minorUnits, currency);

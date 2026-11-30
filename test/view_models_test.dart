@@ -47,7 +47,8 @@ void main() {
         .read(transferViewModelProvider.notifier)
         .submit(from: main, to: savings, rawAmount: 'abc');
 
-    expect(container.read(transferViewModelProvider).error, isA<InvalidAmount>());
+    expect(
+        container.read(transferViewModelProvider).error, isA<InvalidAmount>());
   });
 
   test('insufficient funds surfaces typed failure', () async {
@@ -55,6 +56,7 @@ void main() {
         .read(transferViewModelProvider.notifier)
         .submit(from: main, to: savings, rawAmount: '50');
 
-    expect(container.read(transferViewModelProvider).error, isA<InsufficientFunds>());
+    expect(container.read(transferViewModelProvider).error,
+        isA<InsufficientFunds>());
   });
 }

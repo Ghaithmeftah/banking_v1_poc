@@ -47,4 +47,5 @@ class TransferViewModel extends AutoDisposeNotifier<AsyncValue<bool>> {
 }
 
 final transferViewModelProvider =
-    NotifierProvider.autoDispose<TransferViewModel, AsyncValue<bool>>(TransferViewModel.new);
+    NotifierProvider.autoDispose<TransferViewModel, AsyncValue<bool>>(
+        TransferViewModel.new);

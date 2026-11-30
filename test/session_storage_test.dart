@@ -36,11 +36,13 @@ void main() {
   });
 
   test('partial data is treated as logged out and wiped', () async {
-    FlutterSecureStorage.setMockInitialValues({'session.access_token': 'orphan'});
+    FlutterSecureStorage.setMockInitialValues(
+        {'session.access_token': 'orphan'});
     storage = SecureSessionStorage();
 
     expect(await storage.read(), isNull);
-    expect(await const FlutterSecureStorage().read(key: 'session.access_token'), isNull);
+    expect(await const FlutterSecureStorage().read(key: 'session.access_token'),
+        isNull);
   });
 
   test('toString never leaks tokens', () {

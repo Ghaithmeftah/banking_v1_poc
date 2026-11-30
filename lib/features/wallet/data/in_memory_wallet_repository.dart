@@ -16,7 +16,8 @@ class InMemoryWalletRepository implements WalletRepository {
         };
 
   static const _defaultSeed = [
-    Account(id: 'acc_main', name: 'Main account', balance: Money(250000, 'TND')),
+    Account(
+        id: 'acc_main', name: 'Main account', balance: Money(250000, 'TND')),
     Account(id: 'acc_savings', name: 'Savings', balance: Money(1200000, 'TND')),
   ];
 

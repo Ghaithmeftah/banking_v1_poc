@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/account.dart';
@@ -29,7 +29,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accounts = ref.watch(walletViewModelProvider).valueOrNull?.accounts ?? const <Account>[];
+    final accounts = ref.watch(walletViewModelProvider).valueOrNull?.accounts ??
+        const <Account>[];
     final submission = ref.watch(transferViewModelProvider);
 
     ref.listen(transferViewModelProvider, (_, next) {
@@ -98,7 +99,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       note: _note.text.trim(),
                     ),
             child: submission.isLoading
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator())
+                ? const SizedBox.square(
+                    dimension: 20, child: CircularProgressIndicator())
                 : const Text('Send'),
           ),
         ],
@@ -123,11 +125,12 @@ class _AccountPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
-      value: value?.id,
+      initialValue: value?.id,
       decoration: InputDecoration(labelText: label),
       items: [
         for (final a in accounts)
-          DropdownMenuItem(value: a.id, child: Text('${a.name} · ${a.balance}')),
+          DropdownMenuItem(
+              value: a.id, child: Text('${a.name} · ${a.balance}')),
       ],
       onChanged: onChanged,
     );

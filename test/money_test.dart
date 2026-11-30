@@ -23,7 +23,8 @@ void main() {
   });
 
   test('mixing currencies throws', () {
-    expect(() => const Money(1, 'TND') + const Money(1, 'EUR'), throwsArgumentError);
+    expect(() => const Money(1, 'TND') + const Money(1, 'EUR'),
+        throwsArgumentError);
   });
 
   test('formats with two decimals', () {

@@ -11,7 +11,7 @@ class WalletState {
   final List<WalletTransaction> transactions;
 }
 
-/// ViewModel for the dashboard. Exposes AsyncValue<WalletState> so the View
+/// ViewModel for the dashboard. Exposes `AsyncValue<WalletState>` so the View
 /// renders loading / error / data without any business logic.
 class WalletViewModel extends AsyncNotifier<WalletState> {
   @override
