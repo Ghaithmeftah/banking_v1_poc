@@ -1,147 +1,145 @@
-# Fintech Wallet
+# Banking V1 POC
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-3.4+-0175C2?logo=dart)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart)
 ![State](https://img.shields.io/badge/state-Riverpod-5C6BC0)
 ![Architecture](https://img.shields.io/badge/architecture-MVVM%20%2B%20Clean-success)
-![CI](https://github.com/ghaithmeftah/fintech_wallet/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Ghaithmeftah/banking_v1_poc/actions/workflows/ci.yml/badge.svg)
 
-A Flutter wallet app showing how I structure **fintech mobile apps for production**:
-MVVM with Riverpod, clean layering, SOLID, safe money handling, and test coverage on the
-business rules that matter most.
+A technical proof of concept for a **customer-facing mobile banking app** in Flutter. It
+replaces a legacy frontend and consumes the bank's existing backend APIs. It shows the
+architecture, security posture and quality bar I would apply to the full V1 delivery.
+
+> The backend is bank-owned, so every API here sits behind a repository interface with an
+> in-memory implementation. Swapping in the real client (generated from the bank's OpenAPI
+> specs) touches only the `data/` layer.
 
 ---
 
-## Features
+## Screenshots
 
-- **Dashboard**: account balances and recent transactions, pull-to-refresh, loading and error states with retry
-- **Internal transfers**: account pickers, amount validation, optional note, success feedback
-- **Typed errors**: insufficient funds, invalid amount, same account, currency mismatch, network failure
-- **Light and dark themes** with Material 3
+| PIN lock | Accounts | Transactions | Card actions | French + dark |
+|---|---|---|---|---|
+| <img src="docs/screenshots/pin.png" width="160"> | <img src="docs/screenshots/accounts.png" width="160"> | <img src="docs/screenshots/transactions.png" width="160"> | <img src="docs/screenshots/card_detail.png" width="160"> | <img src="docs/screenshots/cards_fr_dark.png" width="160"> |
 
-## Architecture
+*Card actions:* the card is frozen, and the reveal was refused because no biometric was
+enrolled. The app fails closed.
 
-**MVVM + Clean Architecture**, organised by feature. Dependencies only point inward:
+## What the POC covers
 
-```
-View  ──▶  ViewModel  ──▶  Use case  ──▶  Repository (interface)  ◀──  Data source
-(widgets)  (Riverpod)      (rules)        (domain contract)            (API / fake)
-```
-
-```
-lib/
-├── core/
-│   ├── money.dart                        # Money value object (integer minor units)
-│   └── security/session_storage.dart     # Tokens in Keystore / Keychain, never SharedPreferences
-└── features/wallet/
-    ├── domain/                           # Pure Dart: no Flutter, no I/O
-    │   ├── account.dart
-    │   ├── transaction.dart
-    │   ├── wallet_failure.dart           # sealed class of business errors
-    │   ├── wallet_repository.dart        # abstraction the app depends on
-    │   └── transfer_funds.dart           # use case holding the transfer rules
-    ├── data/
-    │   └── in_memory_wallet_repository.dart
-    └── presentation/
-        ├── providers.dart                # dependency injection (composition root)
-        ├── wallet_view_model.dart        # AsyncNotifier<WalletState>
-        ├── transfer_view_model.dart      # submission state + safeguards
-        ├── wallet_screen.dart
-        └── transfer_screen.dart
-```
-
-| Layer | Responsibility | Depends on |
-|---|---|---|
-| **Domain** | Entities, business rules, contracts | Nothing |
-| **Data** | Implements the repository (API, cache, fake) | Domain |
-| **Presentation** | ViewModels expose `AsyncValue` state; Views render it | Domain |
-
-### SOLID in practice
-
-- **S**: `TransferFunds` owns the transfer rules. Views only render, and ViewModels only coordinate.
-- **O**: new data sources (REST, cache) are added as new `WalletRepository` implementations without editing existing code.
-- **L**: any `WalletRepository` implementation works in place of another; the tests rely on this.
-- **I**: the repository contract only exposes what the wallet feature uses.
-- **D**: use cases and ViewModels depend on the `WalletRepository` interface. The concrete class is wired in one place (`providers.dart`).
-
-## Fintech safeguards
-
-| Risk | Safeguard |
+| V1 area | Implemented in this POC |
 |---|---|
-| Floating-point rounding (`0.1 + 0.2 != 0.3`) | `Money` stores **integer minor units**, never `double` |
-| Double charge on retry or timeout | **Idempotency key** per transfer; the backend replays instead of re-executing |
-| Double tap on "Send" | ViewModel ignores submits while in flight; button disabled |
-| Stale or tampered client data | Use case validates for UX; **repository re-validates** authoritatively |
-| Mixed currencies | `Money` arithmetic throws on currency mismatch |
-| Unclear errors | `sealed WalletFailure` gives exhaustive, user-readable messages |
-| Token theft from device storage | Tokens are kept in **`flutter_secure_storage`** (Android Keystore / iOS Keychain), **never `SharedPreferences`**, which is plain-text XML/plist |
-| Tokens restored to another device | iOS Keychain uses `first_unlock_this_device`, so tokens never sync to iCloud or restore from a backup |
-| Corrupt or partial session | An incomplete session is wiped and treated as logged out |
-| Secrets in logs | `Session.toString()` redacts tokens |
+| **Authentication & session** | 4-digit app PIN (create + confirm), biometric unlock, **lockout after 5 wrong attempts**, **auto-lock after 60 s in background**, manual lock |
+| **Cards** | Card list with **status filter**, card artwork, **freeze / unfreeze**, **PAN / CVV reveal behind biometric verification** with auto-hide |
+| **Accounts & transactions** | Account list with masked IBAN, transaction history with **pagination (infinite scroll)** and **date-range filter** |
+| **Profile & settings** | Language, theme (system / light / dark), biometric toggle |
+| **Localization & appearance** | **English + French**, **light + dark** themes, Material 3 |
+| **Application behaviour** | Loading / empty / error states with retry, **duplicate-submission prevention**, app lifecycle handling |
+
+## Security by design
+
+| Requirement | How it is enforced |
+|---|---|
+| No persistence of PAN / CVV / card PIN | `CardSecrets` is fetched on demand, held **in memory only**, and wiped after 30 s, when the app goes to background, or when the screen closes |
+| No persistence of balances | Account and transaction data is always fetched; nothing financial is written to disk |
+| Secure storage for credentials | PIN stored as a **salted SHA-256 hash** in Android Keystore / iOS Keychain (`flutter_secure_storage`); compared in constant time |
+| No sensitive data in logs | `CardSecrets.toString()` and `Session.toString()` are redacted; UI errors are mapped to safe messages, so internal exceptions are never shown |
+| Sensitive reveal needs re-verification | Biometric / device check before **every** reveal |
+| Screen capture | `FLAG_SECURE` in release builds blocks screenshots, recording and app-switcher previews |
+| Backup extraction | `android:allowBackup="false"` |
+| Tokens never leave the device | iOS Keychain `first_unlock_this_device`, so nothing syncs to iCloud or restores onto another device |
+| Duplicate submissions | Per-card in-flight guard; freeze/unfreeze are idempotent at repository level |
 
 ### Storage policy
 
 | Data | Where |
 |---|---|
-| Access / refresh tokens, PIN, anything identifying | `SecureSessionStorage` (`flutter_secure_storage`) |
-| Theme, language, onboarding seen | `SharedPreferences` is fine here |
-| Balances, transactions | Not persisted; always fetched from the backend |
+| PIN hash, failed-attempt counter, session tokens | `flutter_secure_storage` (Keystore / Keychain) |
+| Language, theme, biometric preference | `SharedPreferences`: non-sensitive by design |
+| Balances, transactions, card data | **Never stored**: fetched on demand |
 
-## Why Riverpod
+## Architecture
 
-- Dependency injection and state management in one compile-safe tool, with no `BuildContext` lookups.
-- `AsyncNotifier` and `AsyncValue` model loading, error and data natively, which suits MVVM ViewModels.
-- `ProviderContainer` overrides make ViewModels unit-testable without pumping widgets or using a mocking library.
+**MVVM + Clean Architecture**, organised by feature. Dependencies point inward only:
+
+```
+View  ──▶  ViewModel  ──▶  Repository (interface)  ◀──  Data source
+(widgets)  (Riverpod)      (domain contract)            (in-memory now, OpenAPI client later)
+```
+
+```
+lib/
+├── app.dart                      # MaterialApp, theming, l10n, LockGate
+├── core/
+│   ├── money.dart                # Money value object: integer minor units, currency-safe
+│   ├── security/                 # SecureSessionStorage, BiometricAuth abstraction
+│   └── ui/                       # Reusable PinPad, AsyncView (loading/error/data)
+├── features/
+│   ├── auth/                     # PinService (domain), AppLockViewModel, lock screens
+│   ├── accounts/                 # domain / data / presentation (paginated history)
+│   ├── cards/                    # domain / data / presentation (freeze, secure reveal)
+│   ├── settings/                 # language, theme, biometrics
+│   └── home/                     # bottom-navigation shell
+└── l10n/                         # app_en.arb, app_fr.arb (+ generated code)
+```
+
+- **Domain** is pure Dart: entities, `sealed` failures, repository contracts.
+- **ViewModels** hold every rule: the double-submit guard, reveal timer, lockout, inactivity re-lock. Views only render state and forward intents.
+- **Dependency inversion** through Riverpod providers: tests replace any repository, biometric prompt or storage with a fake in one line.
+
+### Why Riverpod
+Compile-safe dependency injection plus state management in one tool. `AsyncNotifier` and
+`AsyncValue` model loading, error and data natively, and `ProviderContainer` overrides make
+every ViewModel unit-testable without widgets.
 
 ## Testing
 
-```
-test/
-├── money_test.dart           # parsing, exact arithmetic, currency safety, formatting
-├── transfer_funds_test.dart  # transfer rules, atomicity, idempotency, server-side re-check
-├── view_models_test.dart     # ViewModel flows with an overridden repository
-└── session_storage_test.dart # secure round-trip, wipe on partial data, token redaction
-```
+**36 automated tests**, all run in CI:
 
-The tests focus on where money can go wrong: validation, double execution, and stale client state.
+| Suite | Covers |
+|---|---|
+| `cards_test` | Status rules (blocked cards locked down), idempotent freeze, **double tap = one request**, filter, **failed biometrics never fetches secrets**, auto-hide, redaction |
+| `accounts_test` | Pagination to the end without duplicates, newest-first order, date-range filter, IBAN masking |
+| `app_lock_test` | PIN stored hashed (never plain), format validation, attempt countdown, **lockout**, counter reset, **inactivity re-lock threshold**, biometric unlock |
+| `widget_test` | PIN setup → accounts, mismatch handling, **card masked until verified → revealed → hidden**, **full French UI** |
+| `money_test`, `session_storage_test` | Exact money arithmetic, secure token round-trip and wipe |
 
-## Getting started
+## What is stubbed, and why
 
-Prerequisites: Flutter 3.22+ (Dart 3.4+).
+| Area | Status | Path to production |
+|---|---|---|
+| Backend APIs | In-memory repositories with simulated latency | Generate a typed client from the bank's OpenAPI specs (`openapi_generator` + `dio`), implement the same interfaces |
+| Registration (card + OTP) | Not built | Depends on the bank's OTP / enrolment API contract |
+| PIN verification | Local app-lock only | Bank login / PIN API becomes the source of truth |
+| Card artwork, branding | Gradient placeholders | Bank-provided assets |
+| PDF statement export | Not built | Server-side document if available, otherwise client-side generation |
+
+## Run it
+
+Prerequisites: Flutter 3.50+, an Android emulator or device.
 
 ```bash
-git clone https://github.com/ghaithmeftah/fintech_wallet.git
-cd fintech_wallet
-flutter create . --platforms=android,ios   # generates native folders
+git clone https://github.com/Ghaithmeftah/banking_v1_poc.git
+cd banking_v1_poc
 flutter pub get
 flutter test
 flutter run
 ```
 
-## Continuous integration
+On first launch, create any 4-digit PIN. To try biometrics on the emulator, enrol a
+fingerprint in Android settings, then use **Extended controls → Fingerprint**.
 
-GitHub Actions runs on every push and pull request:
+## CI
 
-1. `dart format --set-exit-if-changed`
-2. `flutter analyze` (strict casts and raw types)
-3. `flutter test --coverage`
-
-## Roadmap
-
-- [ ] REST repository with `dio`, DTO mapping, retry with exponential backoff
-- [x] Secure session storage (`flutter_secure_storage`)
-- [ ] Biometric lock (`local_auth`), `FLAG_SECURE` on sensitive screens, `android:allowBackup="false"`
-- [ ] `go_router` navigation with deep links
-- [ ] Localisation (Arabic, French, English) with RTL support
-- [ ] Flavors (dev / staging / prod)
-- [ ] Release automation with Fastlane to Play Console internal track and TestFlight
+GitHub Actions on every push and pull request: `dart format --set-exit-if-changed` →
+`flutter analyze` → `flutter test --coverage`.
 
 ## Author
 
-**Ghaith Mefteh**, Senior Flutter Developer
-Building and shipping Flutter apps since 2022, with apps published on Google Play and the App Store.
+**Ghaith Mefteh**, Senior Flutter Developer. Shipping Flutter apps to Google Play and the
+App Store since 2022.
 
-- GitHub: [@ghaithmeftah](https://github.com/ghaithmeftah)
+- GitHub: [@Ghaithmeftah](https://github.com/Ghaithmeftah)
 - Email: ghaithmeftah@gmail.com
 
 ## License

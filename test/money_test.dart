@@ -1,4 +1,4 @@
-import 'package:fintech_wallet/core/money.dart';
+import 'package:banking_poc/core/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

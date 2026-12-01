@@ -1,0 +1,61 @@
+{
+  "@@locale": "en",
+  "appTitle": "Banking",
+  "navAccounts": "Accounts",
+  "navCards": "Cards",
+  "navSettings": "Settings",
+  "retry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorCardNotFound": "Card not found.",
+  "errorInvalidCardState": "This action is not available for this card.",
+  "errorVerificationFailed": "Verification failed or was cancelled.",
+
+  "recentTransactions": "Transactions",
+  "noTransactions": "No transactions for this period.",
+  "filterByDate": "Filter by date",
+  "clearFilter": "Clear filter",
+  "loadMoreFailed": "Could not load more transactions.",
+
+  "filterAll": "All",
+  "statusActive": "Active",
+  "statusFrozen": "Frozen",
+  "statusBlocked": "Blocked",
+  "noCards": "No cards match this filter.",
+  "freezeCard": "Freeze card",
+  "unfreezeCard": "Unfreeze card",
+  "cardFrozen": "Card frozen",
+  "cardUnfrozen": "Card unfrozen",
+  "showCardDetails": "Show card details",
+  "hideCardDetails": "Hide",
+  "revealReason": "Verify your identity to view card details",
+  "cardNumber": "Card number",
+  "cvv": "CVV",
+  "expiry": "Expiry",
+  "autoHideNotice": "Details hide automatically after {seconds} seconds.",
+  "@autoHideNotice": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+
+  "pinCreateTitle": "Create your 4-digit PIN",
+  "pinConfirmTitle": "Confirm your PIN",
+  "pinEnterTitle": "Enter your PIN",
+  "pinMismatch": "PINs do not match. Try again.",
+  "pinWrong": "{count, plural, =1{Wrong PIN. 1 attempt left.} other{Wrong PIN. {count} attempts left.}}",
+  "@pinWrong": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pinLockedOutTitle": "Too many attempts",
+  "pinLockedOutBody": "For your security, your PIN has been disabled. Set up a new one to continue.",
+  "pinSetupAgain": "Set up a new PIN",
+  "useBiometrics": "Use biometrics",
+  "unlockReason": "Unlock your banking app",
+
+  "language": "Language",
+  "languageSystem": "Device language",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "biometricUnlock": "Biometric unlock",
+  "lockNow": "Lock app now"
+}
