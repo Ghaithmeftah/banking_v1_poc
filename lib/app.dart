@@ -19,6 +19,7 @@ class BankingApp extends ConsumerWidget {
       onGenerateTitle: (context) => context.l10n.appTitle,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
+      debugShowCheckedModeBanner: false,
       // material_ui's own delegates: the gen-l10n defaults still point at the
       // pre-3.47 flutter_localizations types, which material_ui widgets
       // can't find (crashes in any non-English locale).
