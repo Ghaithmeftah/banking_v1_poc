@@ -18,12 +18,12 @@ architecture, security posture and quality bar I would apply to the full V1 deli
 
 ## Screenshots
 
-| PIN lock | Accounts | Transactions | Card actions | French + dark |
+| PIN lock | Accounts | Transactions | Card reveal | French + dark |
 |---|---|---|---|---|
 | <img src="docs/screenshots/pin.png" width="160"> | <img src="docs/screenshots/accounts.png" width="160"> | <img src="docs/screenshots/transactions.png" width="160"> | <img src="docs/screenshots/card_detail.png" width="160"> | <img src="docs/screenshots/cards_fr_dark.png" width="160"> |
 
-*Card actions:* the card is frozen, and the reveal was refused because no biometric was
-enrolled. The app fails closed.
+*Card reveal:* PAN / CVV / expiry shown only after a fingerprint check, held in memory and
+hidden automatically after 30 s. Without a verified biometric the app fails closed.
 
 ## What the POC covers
 
